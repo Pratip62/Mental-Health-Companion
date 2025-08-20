@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mental Health Support Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --bg: hsl(230 35% 98%);
+    --panel: hsl(0 0% 100% / 0.82);
+    --surface: hsl(0 0% 100% / 0.55);
+    --text: hsl(222 47% 11%);
+    --muted: hsl(215 16% 47%);
+    --brand: hsl(151 82% 40%);
+    --brand-700: hsl(151 67% 32%);
+    --brand-soft: hsl(151 82% 92%);
+    --user: hsl(214 95% 92%);
+    --bot: hsl(160 84% 94%);
+    --ring: hsl(151 82% 75%);
+    --danger: hsl(0 84% 60%);
+    --radius: 18px;
+    --shadow-soft: 0 10px 30px hsl(221 39% 11% / 0.08);
+    --shadow-elev: 0 20px 50px hsl(221 39% 11% / 0.18);
+    --blur: blur(10px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: hsl(228 17% 10%);
+      --panel: hsl(222 25% 14% / 0.7);
+      --surface: hsl(222 25% 12% / 0.6);
+      --text: hsl(210 40% 96%);
+      --muted: hsl(215 16% 70%);
+      --brand: hsl(151 75% 50%);
+      --brand-700: hsl(151 70% 45%);
+      --brand-soft: hsl(151 75% 18%);
+      --user: hsl(214 45% 22%);
+      --bot: hsl(160 32% 20%);
+      --ring: hsl(151 75% 40% / .55);
+      --shadow-soft: 0 14px 40px hsl(222 50% 4% / 0.45);
+      --shadow-elev: 0 24px 80px hsl(222 50% 4% / 0.6);
+      --blur: blur(14px);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
+    color: var(--text);
+    background: radial-gradient(1200px 700px at 90% -10%, hsl(151 82% 45% / .08), transparent 60%),
+                radial-gradient(900px 600px at 0% 0%, hsl(221 80% 60% / .09), transparent 60%),
+                var(--bg);
+    display: grid; place-items: center; padding: clamp(16px, 2.2vw, 36px);
+    position: relative; isolation: isolate;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2' seed='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 .05 .12 0'/%3E%3C/feComponentTransfer%3E%3CfeBlend mode='soft-light'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .25;
+  }
+
+  .app {
+    width: min(100%, 1060px);
+    height: min(94vh, 940px);
+    border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, var(--panel), var(--surface));
+    box-shadow: var(--shadow-elev);
+    overflow: hidden; display: grid; grid-template-rows: auto auto 1fr auto;
+    position: relative;
+  }
+  .app::before {
+    content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(120deg, hsl(151 82% 55% / .9), hsl(221 80% 65% / .7), hsl(276 75% 65% / .7));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .app::after {
+    content: ""; position: absolute; inset: 0; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    opacity: .2; pointer-events: none;
+  }
+
+  .header {
+    padding: clamp(14px, 2vw, 20px) clamp(16px, 2.5vw, 24px);
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+    background:
+      radial-gradient(800px 300px at 10% -20%, hsl(221 80% 65% / .18), transparent 60%),
+      radial-gradient(700px 260px at 90% -40%, hsl(151 82% 45% / .18), transparent 60%),
+      linear-gradient(180deg, hsl(0 0% 100% / .12), hsl(0 0% 100% / 0));
+    border-bottom: 1px solid hsl(220 14% 90% / .35);
+  }
+  .title { margin: 0; font-weight: 800; letter-spacing: .2px; font-size: clamp(20px, 2.2vw, 28px); }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+  .toolbar { display: flex; gap: 8px; }
+  .btn {
+    appearance: none; border: 1px solid hsl(220 14% 90% / .6); background: var(--panel); color: var(--text);
+    padding: 10px 12px; border-radius: 12px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-soft);
+  }
+  .btn.primary { background: linear-gradient(135deg, var(--brand), hsl(151 82% 55%)); color: white; border: 0; }
+  .btn.ghost { background: transparent; }
+
+  /* Top quick popular chips */
+  .bookmarks {
+    display: flex; gap: 10px; align-items: flex-start; padding: 8px clamp(16px, 2.5vw, 24px);
+    border-bottom: 1px solid hsl(220 14% 90% / .35);
+    overflow: auto; scrollbar-width: thin; flex-wrap: wrap;
+  }
+  .chip {
+    flex: 0 0 auto; border: 1px solid hsl(220 14% 90% / .7); background: hsl(0 0% 100% / .6);
+    color: var(--text); padding: 10px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    transition: transform .08s ease, background .2s ease; box-shadow: var(--shadow-soft); margin-top: 4px;
+  }
+  .chip:hover { transform: translateY(-1px); background: var(--brand-soft); }
+
+  .messages {
+    position: relative; overflow: auto; padding: 22px clamp(16px, 2.2vw, 26px) 26px;
+    backdrop-filter: blur(2px);
+  }
+  .messages::-webkit-scrollbar { width: 10px; }
+  .messages::-webkit-scrollbar-thumb { background: hsl(220 8% 40% / .25); border-radius: 10px; }
+  .messages:before { content: ""; position: sticky; display: block; top: 0; height: 20px; background: linear-gradient(var(--panel), transparent); z-index: 2; }
+
+  .row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: start; margin: 12px 0; }
+  .row.reverse { grid-template-columns: 1fr auto; }
+  .avatar {
+    inline-size: 40px; block-size: 40px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 20px;
+    background: linear-gradient(180deg, var(--brand-soft), transparent);
+    box-shadow: var(--shadow-soft);
+    border: 1px solid hsl(220 14% 90% / .5);
+  }
+  .row.reverse .avatar { order: 2; }
+
+  .bubble { position: relative; }
+  .msg {
+    position: relative; max-width: 78ch; width: fit-content;
+    padding: 12px 14px; border-radius: 16px; box-shadow: var(--shadow-soft);
+    background: var(--bot); animation: pop .18s ease-out;
+  }
+  .msg.user { background: var(--user); }
+  .row .msg::after {
+    content: ""; position: absolute; inset: auto auto -6px 18px; width: 12px; height: 12px; rotate: 45deg;
+    background: inherit; filter: drop-shadow(0 1px 0 hsl(0 0% 0% / .06));
+  }
+  .row.reverse .msg::after { inset: auto 18px -6px auto; }
+  .meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+  .composer {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+    padding: 12px; border-top: 1px solid hsl(220 14% 90% / .35);
+    background: linear-gradient(180deg, transparent, hsl(0 0% 100% / .08));
+  }
+  .composer input {
+    padding: 12px 14px; border-radius: 999px; border: 1px solid hsl(220 14% 90% / .8);
+    background: hsl(0 0% 100% / .65);
+    box-shadow: inset 0 -1px 0 hsl(220 14% 90% / .6);
+    outline: none; color: var(--text);
+    transition: border .2s ease, box-shadow .2s ease, background .2s ease; width: 100%;
+  }
+  .composer input:focus { border-color: var(--ring); box-shadow: 0 0 0 4px hsl(151 82% 55% / .15); background: hsl(0 0% 100% / .9); }
+  .btn-end {
+    border: 1px solid hsl(220 14% 90% / .8); background: white; color: var(--danger); font-weight: 700;
+    padding: 12px 16px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow-soft);
+  }
+  .composer button.send { border: 0; padding: 12px 20px; border-radius: 999px; color: white; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, var(--brand), hsl(151 82% 55%));
+    box-shadow: 0 8px 24px hsl(151 82% 40% / .35), inset 0 -6px 10px hsl(0 0% 100% / .18);
+    transition: transform .06s ease, filter .2s ease; }
+  .composer button.send:hover { filter: brightness(1.05) saturate(1.1); }
+  .composer button.send:active { transform: translateY(1px); }
+
+  .jump { position: absolute; right: 18px; bottom: 96px; z-index: 5; display: none;
+    border: 1px solid hsl(220 14% 90% / .8); background: var(--panel); color: var(--text);
+    border-radius: 999px; padding: 10px 14px; font-weight: 700; box-shadow: var(--shadow-elev); cursor: pointer; }
+  .jump:hover { transform: translateY(-1px); }
+  .app { position: relative; }
+
+  .modal { position: fixed; inset: 0; background: hsl(222 47% 11% / .25); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal.show { display: flex; }
+  .modal-card { width: min(720px, 95vw); max-height: 85vh; overflow: auto; background: var(--panel); border-radius: 16px; box-shadow: var(--shadow-elev); padding: 18px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid hsl(220 14% 90% / .35); padding-bottom: 10px; }
+  .modal-actions { display: flex; gap: 8px; }
+  .list { display: grid; gap: 10px; padding: 12px 0; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border: 1px solid hsl(220 14% 90% / .6); background: white; border-radius: 12px; padding: 12px; }
+  .item .muted { color: var(--muted); font-size: 12px; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .4; display: inline-block; animation: blink 1s infinite ease-in-out; }
+  .dot:nth-child(2){ animation-delay: .15s }
+  .dot:nth-child(3){ animation-delay: .3s }
+  @keyframes blink { 0%,80%,100%{ opacity:.2 } 40%{ opacity:1 } }
+
+  @keyframes pop { from { transform: translateY(4px) scale(.98); opacity: 0 } to { transform: translateY(0) scale(1); opacity: 1 } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div>
+        <h1 class="title">Mental Health Support Chatbot</h1>
+        <p class="subtitle">Your compassionate AI companion</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnPopular" type="button">Popular</button>
+        <button class="btn" id="btnHistory" type="button">History</button>
+        <button class="btn primary" id="btnNew" type="button">New Chat</button>
+      </div>
+    </header>
+
+    <!-- Only 6 quick popular chips at the top -->
+    <div class="bookmarks" id="bookmarks" aria-label="Popular topics"></div>
+
+    <section class="messages" id="chatMessages" aria-live="polite" aria-busy="false">
+      <div class="row">
+        <div class="avatar" aria-hidden="true">🧠</div>
+        <div class="bubble">
+          <div class="msg bot" role="article">Hello! I'm here to support you. How are you feeling today?</div>
+          <div class="meta">Companion • just now</div>
+        </div>
+      </div>
+      <button class="jump" id="jumpBtn" type="button" aria-label="Jump to latest messages">↓ New messages</button>
+    </section>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="messageInput" name="message" placeholder="Type your message…" aria-label="Type your message" />
+      <button class="btn-end" id="endTask" type="button">End Task</button>
+      <button class="send" id="sendBtn" type="submit" aria-label="Send message">Send</button>
+    </form>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal" id="popularModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 style="margin:0">Popular Topics</h3>
+        <div class="modal-actions">
+          <button class="btn" data-close="popularModal" type="button">Close</button>
+        </div>
+      </div>
+      <div class="list" id="popularList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="historyModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 style="margin:0">Chat History</h3>
+        <div class="modal-actions">
+          <button class="btn" id="exportAll" type="button">Export JSON</button>
+          <button class="btn" data-close="historyModal" type="button">Close</button>
+        </div>
+      </div>
+      <div class="list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const chat = document.getElementById('chatMessages');
+    const input = document.getElementById('messageInput');
+    const form = document.getElementById('composer');
+    const sendBtn = document.getElementById('sendBtn');
+    const jumpBtn = document.getElementById('jumpBtn');
+    const endTaskBtn = document.getElementById('endTask');
+
+    // Toolbar
+    const btnPopular = document.getElementById('btnPopular');
+    const btnHistory = document.getElementById('btnHistory');
+    const btnNew = document.getElementById('btnNew');
+
+    const popularModal = document.getElementById('popularModal');
+    const historyModal = document.getElementById('historyModal');
+    const popularList = document.getElementById('popularList');
+    const historyList = document.getElementById('historyList');
+    const bookmarksRow = document.getElementById('bookmarks');
+
+    // Full grouped list for the Popular modal
+    const POPULAR_CATEGORIES = [
+      {
+        id: 'calm', name: 'Calming & Relief', emoji: '🧊', items: [
+          { id: 'anxiety', title: '😟 I feel anxious', prompt: "I feel anxious and I don't know why. Can you help?" },
+          { id: 'stress', title: '😫 Stress relief tips', prompt: 'What can I do to relieve stress right now?' },
+          { id: 'overthinking', title: '🤯 Stop overthinking', prompt: 'How can I stop overthinking and relax my mind?' },
+          { id: 'break', title: '☕ Take a mental break', prompt: 'Give me a short guided relaxation to reset my mind.' },
+          { id: 'panic', title: '🫨 Panic comfort', prompt: 'I feel panicky. Can you walk me through a quick grounding?' }
+        ]
+      },
+      {
+        id: 'mind', name: 'Mindfulness & Grounding', emoji: '🌿', items: [
+          { id: 'breathing', title: '🌬 Breathing exercise', prompt: 'Can you guide me through a 1-minute breathing exercise?' },
+          { id: 'mindfulness', title: '🧘 Mindfulness exercise', prompt: 'Guide me through a quick mindfulness exercise.' },
+          { id: 'grounding', title: '🌍 Grounding tips', prompt: 'What grounding techniques can I try right now?' },
+          { id: 'gratitude', title: '🙏 Gratitude practice', prompt: 'Help me list things I can be grateful for today.' },
+          { id: 'body', title: '🧠 Body scan', prompt: 'Lead me through a gentle 2-minute body scan.' }
+        ]
+      },
+      {
+        id: 'growth', name: 'Motivation & Growth', emoji: '🚀', items: [
+          { id: 'motivation', title: '🚀 Boost motivation', prompt: 'I feel demotivated. How can I get my drive back?' },
+          { id: 'confidence', title: '💪 Build confidence', prompt: 'How can I build my self-confidence step-by-step?' },
+          { id: 'positivity', title: '🌞 Positive mindset', prompt: 'Give me tips to think more positively.' },
+          { id: 'focus', title: '🎯 Improve focus', prompt: 'I’m distracted. How can I improve my concentration?' },
+          { id: 'healthyhabits', title: '🥗 Healthy habits', prompt: 'Suggest 5 daily habits for better mental health.' }
+        ]
+      },
+      {
+        id: 'social', name: 'Relationships & Social', emoji: '🤝', items: [
+          { id: 'talk', title: '💬 I need to talk', prompt: 'I just need someone to listen.' },
+          { id: 'loneliness', title: '😔 Coping with loneliness', prompt: 'How can I feel less lonely and more connected?' },
+          { id: 'conflict', title: '🤝 Handle conflict', prompt: 'How do I resolve a conflict with a friend calmly?' },
+          { id: 'boundaries', title: '🚧 Set boundaries', prompt: 'Help me set healthy boundaries in a kind way.' }
+        ]
+      },
+      {
+        id: 'routine', name: 'Sleep & Routine', emoji: '🌙', items: [
+          { id: 'sleep', title: '🌙 Improve my sleep', prompt: 'I have trouble sleeping. Can you share a bedtime routine?' },
+          { id: 'winddown', title: '🛏️ Wind-down plan', prompt: 'Make me a 30-minute wind-down plan for tonight.' },
+          { id: 'journaling', title: '📝 Journal prompts', prompt: 'Give me 3 gentle journal prompts to reflect on my feelings.' }
+        ]
+      }
+    ];
+
+    // History persistence
+    const STORAGE_KEY = 'mhc_history_v1';
+    let currentSession = { id: uid(), title: 'New chat', startedAt: Date.now(), messages: [] };
+
+    // ----- UI builders -----
+    function renderBookmarks(){
+      // Only 6 quick topics at the top
+      const QUICK_TOP = [
+        { title: '😟 I feel anxious', prompt: "I feel anxious and I don't know why. Can you help?" },
+        { title: '🌬 Breathing exercise', prompt: 'Can you guide me through a 1-minute breathing exercise?' },
+        { title: '😫 Stress relief tips', prompt: 'What can I do to relieve stress right now?' },
+        { title: '🌙 Improve my sleep', prompt: 'I have trouble sleeping. Can you share a bedtime routine?' },
+        { title: '🚀 Boost motivation', prompt: 'I feel demotivated. How can I get my drive back?' },
+        { title: '🧘 Mindfulness exercise', prompt: 'Guide me through a quick mindfulness exercise.' }
+      ];
+
+      bookmarksRow.innerHTML = '';
+      QUICK_TOP.forEach(p => {
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.type = 'button';
+        chip.textContent = p.title;
+        chip.addEventListener('click', () => quickSend(p.prompt));
+        bookmarksRow.appendChild(chip);
+      });
+    }
+
+    function populatePopularModal(){
+      popularList.innerHTML = '';
+      POPULAR_CATEGORIES.forEach(cat => {
+        const head = document.createElement('div');
+        head.className = 'item';
+        head.innerHTML = `<div><strong>${cat.emoji} ${cat.name}</strong><div class="muted">Popular prompts</div></div>`;
+        popularList.appendChild(head);
+        cat.items.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'item';
+          item.innerHTML = `<div><div><strong>${p.title}</strong></div><div class="muted">${p.prompt}</div></div>`;
+          const actions = document.createElement('div');
+          const open = document.createElement('button'); open.className='btn primary'; open.textContent='Ask';
+          open.addEventListener('click', () => { closeModal(popularModal); quickSend(p.prompt); });
+          actions.appendChild(open);
+          item.appendChild(actions);
+          popularList.appendChild(item);
+        });
+      });
+    }
+
+    function populateHistory(){
+      const history = getHistory();
+      historyList.innerHTML = '';
+      if (!history.length){
+        const empty = document.createElement('div');
+        empty.className = 'item';
+        empty.innerHTML = '<div><strong>No past chats yet</strong><div class="muted">Your conversations will appear here after you end a task.</div></div>';
+        historyList.appendChild(empty);
+        return;
+      }
+      history.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'item';
+        const title = s.title || 'Conversation';
+        const when = new Date(s.startedAt).toLocaleString();
+        item.innerHTML = `<div><div><strong>${escapeHtml(title)}</strong></div><div class="muted">${when} • ${s.messages.length} msgs</div></div>`;
+        const actions = document.createElement('div');
+        const restore = document.createElement('button'); restore.className='btn'; restore.textContent='Open';
+        restore.addEventListener('click', () => { closeModal(historyModal); loadSession(s.id); });
+        const del = document.createElement('button'); del.className='btn'; del.textContent='Delete';
+        del.addEventListener('click', () => { deleteSession(s.id); populateHistory(); });
+        actions.appendChild(restore); actions.appendChild(del);
+        item.appendChild(actions);
+        historyList.appendChild(item);
+      });
+    }
+
+    // ----- Chat logic -----
+    function addMessage(text, who='bot'){
+      const row = document.createElement('div');
+      row.className = 'row' + (who === 'user' ? ' reverse' : '');
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = who === 'user' ? '🙂' : '🧠';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      const msg = document.createElement('div');
+      msg.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+      msg.textContent = text;
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = (who === 'user' ? 'You • ' : 'Companion • ') + timeNow();
+
+      bubble.appendChild(msg);
+      bubble.appendChild(meta);
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chat.appendChild(row);
+
+      // persist in current session
+      currentSession.messages.push({ who, text, at: Date.now() });
+
+      if (isNearBottom()){
+        chat.scrollTop = chat.scrollHeight;
+        unseen = 0; jumpBtn.style.display = 'none';
+      } else {
+        unseen++; jumpBtn.textContent = `↓ New message${unseen>1?'s':''}`; jumpBtn.style.display='block';
+      }
+    }
+
+    function addTyping(){
+      const row = document.createElement('div');
+      row.className = 'row';
+      const avatar = document.createElement('div'); avatar.className='avatar'; avatar.textContent='🧠';
+      const bubble = document.createElement('div'); bubble.className='bubble';
+      const shell = document.createElement('div'); shell.className='msg bot';
+      shell.innerHTML = '<span class="dot"></span> <span class="dot"></span> <span class="dot"></span>';
+      const meta = document.createElement('div'); meta.className='meta'; meta.textContent='Companion is typing…';
+      bubble.appendChild(shell); bubble.appendChild(meta);
+      row.appendChild(avatar); row.appendChild(bubble);
+      chat.appendChild(row);
+      if (isNearBottom()) chat.scrollTop = chat.scrollHeight;
+      return row;
+    }
+
+    function removeTyping(node){ if (node && node.parentNode) node.parentNode.removeChild(node); }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, 'user');
+      input.value = '';
+
+      const typing = addTyping();
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        removeTyping(typing);
+        addMessage((data && data.reply) || 'I am here with you. Could you tell me a bit more?', 'bot');
+      } catch (err){
+        removeTyping(typing);
+        addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+      }
+    });
+
+    function quickSend(prompt){
+      addMessage(prompt, 'user');
+      fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: prompt }) })
+        .then(r => r.json()).then(d => addMessage((d && d.reply) || 'Here for you. Tell me more if you like.', 'bot'))
+        .catch(()=> addMessage('Sorry, I encountered an error. Please try again.', 'bot'));
+    }
+
+    endTaskBtn.addEventListener('click', () => {
+      const firstUser = currentSession.messages.find(m => m.who==='user');
+      currentSession.title = firstUser ? (firstUser.text.slice(0, 40) + (firstUser.text.length>40?'…':'')) : 'Conversation';
+      saveToHistory(currentSession);
+      newChat();
+    });
+
+    btnNew.addEventListener('click', newChat);
+
+    function newChat(){
+      chat.innerHTML = '';
+      const row = document.createElement('div'); row.className='row';
+      row.innerHTML = `<div class="avatar">🧠</div><div class="bubble"><div class="msg bot">Hello! I'm here to support you. How are you feeling today?</div><div class="meta">Companion • just now</div></div>`;
+      chat.appendChild(row);
+      currentSession = { id: uid(), title: 'New chat', startedAt: Date.now(), messages: [] };
+      unseen = 0; jumpBtn.style.display = 'none';
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function getHistory(){
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+    function setHistory(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    function saveToHistory(session){
+      const list = getHistory();
+      const existing = list.findIndex(s => s.id === session.id);
+      if (existing >= 0) list[existing] = session; else list.unshift(session);
+      setHistory(list);
+    }
+    function deleteSession(id){
+      const list = getHistory().filter(s => s.id !== id); setHistory(list);
+    }
+    function loadSession(id){
+      const s = getHistory().find(x => x.id === id);
+      if (!s) return;
+      currentSession = { id: uid(), title: s.title + ' (restored)', startedAt: Date.now(), messages: [] };
+      chat.innerHTML='';
+      s.messages.forEach(m => addMessage(m.text, m.who));
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    btnPopular.addEventListener('click', () => { populatePopularModal(); openModal(popularModal); });
+    btnHistory.addEventListener('click', () => { populateHistory(); openModal(historyModal); });
+    document.querySelectorAll('[data-close]')
+      .forEach(btn => btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.close))));
+
+    document.getElementById('exportAll').addEventListener('click', () => {
+      const data = JSON.stringify(getHistory(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'chat-history.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function openModal(node){ node.classList.add('show'); node.setAttribute('aria-hidden','false'); }
+    function closeModal(node){ node.classList.remove('show'); node.setAttribute('aria-hidden','true'); }
+
+    let unseen = 0;
+    function isNearBottom(){ return (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 60; }
+    chat.addEventListener('scroll', () => { if (isNearBottom()) { unseen=0; jumpBtn.style.display='none'; } });
+    jumpBtn.addEventListener('click', () => { chat.scrollTop = chat.scrollHeight; unseen=0; jumpBtn.style.display='none'; });
+
+    function uid(){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function timeNow(){ const d = new Date(); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+    function escapeHtml(str){ return str.replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s])); }
+
+    renderBookmarks();
+  </script>
+</body>
+</html>

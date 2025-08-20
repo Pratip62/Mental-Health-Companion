@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mental Health Companion — Home, Tips & Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+  /* =========================
+     Global Theme
+     ========================= */
+  :root {
+    --bg: hsl(230 35% 98%);
+    --panel: hsl(0 0% 100% / 0.82);
+    --surface: hsl(0 0% 100% / 0.55);
+    --text: hsl(222 47% 11%);
+    --muted: hsl(215 16% 47%);
+    --brand: hsl(151 82% 40%);
+    --brand-700: hsl(151 67% 32%);
+    --brand-soft: hsl(151 82% 92%);
+    --ring: hsl(151 82% 75%);
+    --danger: hsl(0 84% 60%);
+    --radius: 18px;
+    --shadow-soft: 0 10px 30px hsl(221 39% 11% / 0.08);
+    --shadow-elev: 0 20px 50px hsl(221 39% 11% / 0.18);
+    --blur: blur(10px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: hsl(228 17% 10%);
+      --panel: hsl(222 25% 14% / 0.7);
+      --surface: hsl(222 25% 12% / 0.6);
+      --text: hsl(210 40% 96%);
+      --muted: hsl(215 16% 70%);
+      --brand: hsl(151 75% 50%);
+      --brand-700: hsl(151 70% 45%);
+      --brand-soft: hsl(151 75% 18%);
+      --ring: hsl(151 75% 40% / .55);
+      --shadow-soft: 0 14px 40px hsl(222 50% 4% / 0.45);
+      --shadow-elev: 0 24px 80px hsl(222 50% 4% / 0.6);
+      --blur: blur(14px);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
+    color: var(--text);
+    background: radial-gradient(1200px 700px at 90% -10%, hsl(151 82% 45% / .08), transparent 60%),
+                radial-gradient(900px 600px at 0% 0%, hsl(221 80% 60% / .09), transparent 60%),
+                var(--bg);
+    display: grid; grid-template-rows: auto 1fr; min-height: 100dvh;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2' seed='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 .05 .12 0'/%3E%3C/feComponentTransfer%3E%3CfeBlend mode='soft-light'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .25;
+  }
+
+  /* =========================
+     Nav Bar
+     ========================= */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;
+    padding: 14px clamp(16px, 3vw, 28px);
+    backdrop-filter: saturate(1.3) blur(10px);
+    background: linear-gradient(180deg, hsl(0 0% 100% / .7), hsl(0 0% 100% / .4));
+    border-bottom: 1px solid hsl(220 14% 90% / .6);
+  }
+  @media (prefers-color-scheme: dark){
+    .nav{ background: linear-gradient(180deg, hsl(222 25% 14% / .65), hsl(222 25% 10% / .35)); border-color: hsl(222 25% 20% / .65); }
+  }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px; }
+  .brand-logo { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background: var(--brand-soft); box-shadow: var(--shadow-soft); }
+  .navlinks { display:flex; gap:8px; }
+  .navlinks a {
+    text-decoration:none; color: var(--text); padding:10px 14px; border-radius:12px; font-weight:600;
+    border:1px solid hsl(220 14% 90% / .6); background: var(--panel); box-shadow: var(--shadow-soft);
+  }
+  .navlinks a[aria-current="page"]{ background: linear-gradient(135deg, var(--brand), hsl(151 82% 55%)); color:white; border:0; }
+
+  /* =========================
+     Sections
+     ========================= */
+  main { width: min(1160px, 96%); margin-inline: auto; padding: 20px; }
+  section[hidden]{ display:none !important; }
+
+  /* =========================
+     HOME PAGE
+     ========================= */
+  .hero{
+    display:grid; grid-template-columns: 1.3fr 1fr; gap:24px; align-items:center;
+    padding: clamp(18px, 4vw, 36px);
+    background: linear-gradient(180deg, var(--panel), var(--surface));
+    border-radius: calc(var(--radius) + 8px);
+    box-shadow: var(--shadow-elev);
+    position: relative; overflow: hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0; padding:1px; border-radius:inherit; pointer-events:none;
+    background: linear-gradient(120deg, hsl(151 82% 55% / .9), hsl(221 80% 65% / .7), hsl(276 75% 65% / .7));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .hero h1{ margin:0 0 10px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing:.2px; }
+  .hero p { margin:0 0 18px; color: var(--muted); }
+  .cta { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn{ appearance:none; border:1px solid hsl(220 14% 90% / .6); background: var(--panel); color: var(--text); padding:12px 16px; border-radius:12px; font-weight:700; cursor:pointer; box-shadow: var(--shadow-soft); }
+  .btn.primary{ background: linear-gradient(135deg, var(--brand), hsl(151 82% 55%)); color:white; border:0; }
+
+  /* Image placeholders */
+  .ph-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; }
+  .ph { height: 140px; border-radius: 16px; background: linear-gradient(180deg, var(--panel), var(--surface)); box-shadow: var(--shadow-soft); display:grid; place-items:center; color: var(--muted); font-weight:600; border:1px dashed hsl(220 14% 85% / .8); }
+
+  /* Pillars */
+  .pillars{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-top: 22px; }
+  .card{ background: linear-gradient(180deg, var(--panel), var(--surface)); border-radius: 16px; padding:16px; box-shadow: var(--shadow-soft); border: 1px solid hsl(220 14% 90% / .55); }
+  .card h3{ margin:0 0 6px; font-size: 18px; }
+  .card p{ margin:0; color: var(--muted); font-size: 14px; }
+  .card ul{ margin:8px 0 0 16px; color: var(--muted); }
+
+  .section-title{ margin: 28px 0 10px; font-size: 22px; font-weight: 800; }
+  .note{ font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* =========================
+     DAILY TIPS PAGE
+     ========================= */
+  .tips-hero{ margin: 10px 0 16px; display:grid; grid-template-columns: 1.2fr 1fr; gap:18px; align-items:center; padding: clamp(18px, 4vw, 28px); background: linear-gradient(180deg, var(--panel), var(--surface)); border-radius: calc(var(--radius) + 6px); box-shadow: var(--shadow-elev); }
+  .tips-hero h1{ margin:0 0 8px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; }
+  .tips-hero p{ margin:0; color: var(--muted); }
+  .tips-hero .ph{ height: 160px; }
+
+  .tips-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .tip{ display:grid; gap:10px; background: linear-gradient(180deg, var(--panel), var(--surface)); border-radius: 16px; padding: 12px; box-shadow: var(--shadow-soft); border: 1px solid hsl(220 14% 90% / .55); }
+  .tip figure{ margin:0; }
+  .tip img{ width:100%; height:180px; object-fit: cover; border-radius: 12px; display:block; }
+  .tip h3{ margin:0; font-size: 16px; }
+  .tip p{ margin:0; color: var(--muted); font-size: 13px; }
+  .tip .tag{ display:inline-block; margin-top: 6px; font-size: 12px; color: var(--muted); background: hsl(220 14% 96% / .8); border: 1px dashed hsl(220 14% 85% / .8); padding: 4px 8px; border-radius: 999px; }
+
+  /* =========================
+     CHATBOT PAGE (reuses prior design)
+     ========================= */
+  .app-shell {
+    width: min(100%, 1060px); height: min(94vh, 940px); border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, var(--panel), var(--surface)); box-shadow: var(--shadow-elev);
+    overflow: hidden; display: grid; grid-template-rows: auto auto 1fr auto; position: relative;
+  }
+  .app-shell::before{ content:""; position:absolute; inset:0; padding:1px; border-radius:inherit; pointer-events:none; background: linear-gradient(120deg, hsl(151 82% 55% / .9), hsl(221 80% 65% / .7), hsl(276 75% 65% / .7)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .header {
+    padding: clamp(14px, 2vw, 20px) clamp(16px, 2.5vw, 24px); display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px;
+    background: radial-gradient(800px 300px at 10% -20%, hsl(221 80% 65% / .18), transparent 60%), radial-gradient(700px 260px at 90% -40%, hsl(151 82% 45% / .18), transparent 60%), linear-gradient(180deg, hsl(0 0% 100% / .12), hsl(0 0% 100% / 0));
+    border-bottom: 1px solid hsl(220 14% 90% / .35);
+  }
+  .title { margin: 0; font-weight: 800; letter-spacing: .2px; font-size: clamp(20px, 2.2vw, 28px); }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+  .toolbar { display: flex; gap: 8px; }
+  .bookmarks { display:flex; gap:10px; align-items:flex-start; padding:8px clamp(16px, 2.5vw, 24px); border-bottom:1px solid hsl(220 14% 90% / .35); overflow:auto; scrollbar-width:thin; flex-wrap:wrap; }
+  .chip { flex: 0 0 auto; border: 1px solid hsl(220 14% 90% / .7); background: hsl(0 0% 100% / .6); color: var(--text); padding: 10px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; transition: transform .08s ease, background .2s ease; box-shadow: var(--shadow-soft); margin-top: 4px; }
+  .chip:hover { transform: translateY(-1px); background: var(--brand-soft); }
+  .messages { position: relative; overflow: auto; padding: 22px clamp(16px, 2.2vw, 26px) 26px; backdrop-filter: blur(2px); }
+  .messages::-webkit-scrollbar { width: 10px; }
+  .messages::-webkit-scrollbar-thumb { background: hsl(220 8% 40% / .25); border-radius: 10px; }
+  .messages:before { content: ""; position: sticky; display: block; top: 0; height: 20px; background: linear-gradient(var(--panel), transparent); z-index: 2; }
+  .row { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: start; margin: 12px 0; }
+  .row.reverse { grid-template-columns: 1fr auto; }
+  .avatar { inline-size: 40px; block-size: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; background: linear-gradient(180deg, var(--brand-soft), transparent); box-shadow: var(--shadow-soft); border: 1px solid hsl(220 14% 90% / .5); }
+  .row.reverse .avatar { order: 2; }
+  .bubble { position: relative; }
+  .msg { position: relative; max-width: 78ch; width: fit-content; padding: 12px 14px; border-radius: 16px; box-shadow: var(--shadow-soft); background: var(--bot); animation: pop .18s ease-out; }
+  .msg.user { background: var(--user); }
+  .row .msg::after { content: ""; position: absolute; inset: auto auto -6px 18px; width: 12px; height: 12px; rotate: 45deg; background: inherit; filter: drop-shadow(0 1px 0 hsl(0 0% 0% / .06)); }
+  .row.reverse .msg::after { inset: auto 18px -6px auto; }
+  .meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .composer { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 12px; border-top: 1px solid hsl(220 14% 90% / .35); background: linear-gradient(180deg, transparent, hsl(0 0% 100% / .08)); }
+  .composer input { padding: 12px 14px; border-radius: 999px; border: 1px solid hsl(220 14% 90% / .8); background: hsl(0 0% 100% / .65); box-shadow: inset 0 -1px 0 hsl(220 14% 90% / .6); outline: none; color: var(--text); transition: border .2s ease, box-shadow .2s ease, background .2s ease; width: 100%; }
+  .composer input:focus { border-color: var(--ring); box-shadow: 0 0 0 4px hsl(151 82% 55% / .15); background: hsl(0 0% 100% / .9); }
+  .btn-end { border: 1px solid hsl(220 14% 90% / .8); background: white; color: var(--danger); font-weight: 700; padding: 12px 16px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow-soft); }
+  .composer button.send { border: 0; padding: 12px 20px; border-radius: 999px; color: white; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--brand), hsl(151 82% 55%)); box-shadow: 0 8px 24px hsl(151 82% 40% / .35), inset 0 -6px 10px hsl(0 0% 100% / .18); transition: transform .06s ease, filter .2s ease; }
+  .composer button.send:hover { filter: brightness(1.05) saturate(1.1); }
+  .composer button.send:active { transform: translateY(1px); }
+  .jump { position: absolute; right: 18px; bottom: 96px; z-index: 5; display: none; border: 1px solid hsl(220 14% 90% / .8); background: var(--panel); color: var(--text); border-radius: 999px; padding: 10px 14px; font-weight: 700; box-shadow: var(--shadow-elev); cursor: pointer; }
+  .jump:hover { transform: translateY(-1px); }
+  .modal { position: fixed; inset: 0; background: hsl(222 47% 11% / .25); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal.show { display: flex; }
+  .modal-card { width: min(720px, 95vw); max-height: 85vh; overflow: auto; background: var(--panel); border-radius: 16px; box-shadow: var(--shadow-elev); padding: 18px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid hsl(220 14% 90% / .35); padding-bottom: 10px; }
+  .modal-actions { display: flex; gap: 8px; }
+  .list { display: grid; gap: 10px; padding: 12px 0; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border: 1px solid hsl(220 14% 90% / .6); background: white; border-radius: 12px; padding: 12px; }
+  .item .muted { color: var(--muted); font-size: 12px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .4; display: inline-block; animation: blink 1s infinite ease-in-out; }
+  .dot:nth-child(2){ animation-delay: .15s }
+  .dot:nth-child(3){ animation-delay: .3s }
+  @keyframes blink { 0%,80%,100%{ opacity:.2 } 40%{ opacity:1 } }
+  @keyframes pop { from { transform: translateY(4px) scale(.98); opacity: 0 } to { transform: translateY(0) scale(1); opacity: 1 } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-logo">🧠</div>
+      <div>
+        <div style="font-size:14px; color:var(--muted); line-height:1">Mental Health</div>
+        <div style="font-weight:800; line-height:1.2">Companion</div>
+      </div>
+    </div>
+    <div class="navlinks">
+      <a href="#home" id="linkHome" aria-current="page">Home</a>
+      <a href="#daily" id="linkTips">Daily Tips</a>
+      <a href="#chatbot" id="linkChat">Chatbot</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HOME SECTION -->
+    <section id="home">
+      <div class="hero">
+        <div>
+          <h1>Care for your mind, every day.</h1>
+          <p>
+            Mental health is a daily practice—like brushing your teeth for your thoughts and feelings.
+            Small, consistent habits can build resilience, lower stress, and improve your mood.
+          </p>
+          <div class="cta">
+            <a class="btn primary" href="#chatbot">Start chatting now</a>
+            <a class="btn" href="#daily">See daily tips</a>
+          </div>
+          <div class="note" style="margin-top:10px">This app is supportive, not a substitute for professional care. If you’re in crisis, contact local emergency services.</div>
+        </div>
+        <div class="ph-grid">
+          <div><img class="ph" src="https://media.licdn.com/dms/image/v2/D5612AQG84609wx1vlw/article-cover_image-shrink_720_1280/article-cover_image-shrink_720_1280/0/1692687557638?e=1761177600&v=beta&t=uZvB1sUpFJCA_4nQylbxzpZ1JxNo-YMeGyOL_9uZ7CU" alt="Mindfulness" /></div>
+          <div><img class="ph" src="https://domf5oio6qrcr.cloudfront.net/medialibrary/14528/3f85b1b1-9dc7-4a90-855c-dc204646e889.jpg" alt="Mindfulness" /></div>
+          <div><img class="ph" src="https://www.nhsfife.org/media/u3in0ow4/moveforyourmood.png?width=1000&format=webp" alt="Mindfulness" /></div>
+        </div>
+      </div>
+
+      <h2 id="tipsAnchor" class="section-title">Foundations of Good Mental Health</h2>
+      <div class="pillars">
+        <div class="card">
+          <h3>🌙 Rest & Sleep</h3>
+          <p>Prioritize 7–9 hours. Keep a steady bedtime, dim screens, and create a calming wind-down.</p>
+          <ul><li>Keep a regular sleep/wake time</li><li>Limit caffeine after noon</li><li>Try a short breathing exercise before bed</li></ul>
+        </div>
+        <div class="card">
+          <h3>🏃 Movement</h3>
+          <p>Gentle movement boosts mood and reduces stress—walks, stretching, or a quick workout.</p>
+          <ul><li>10–20 minutes of walking</li><li>Light stretching during breaks</li><li>Celebrate small wins</li></ul>
+        </div>
+        <div class="card">
+          <h3>🥗 Nourishment</h3>
+          <p>Balanced meals stabilize energy and mood. Hydrate, and don’t skip meals.</p>
+          <ul><li>Regular meals & water</li><li>Include fiber & protein</li><li>Limit heavy late-night snacks</li></ul>
+        </div>
+        <div class="card">
+          <h3>🌿 Mindfulness</h3>
+          <p>Ground yourself in the present. Short practices calm the nervous system.</p>
+          <ul><li>2-minute box breathing</li><li>Body scan check-ins</li><li>Write three gratitudes</li></ul>
+        </div>
+        <div class="card">
+          <h3>🤝 Connection</h3>
+          <p>Share with someone you trust. Human connection is a powerful buffer for stress.</p>
+          <ul><li>Message a friend</li><li>Plan a short call</li><li>Join a local group</li></ul>
+        </div>
+        <div class="card">
+          <h3>🧭 Support</h3>
+          <p>If you’re struggling, consider reaching out to a professional or support line.</p>
+          <ul><li>Bookmark local helplines</li><li>Look for therapists in your area</li><li>Ask for support at work/school</li></ul>
+        </div>
+      </div>
+
+      <h2 class="section-title">When to Reach Out</h2>
+      <div class="card">
+        <p>
+          If you notice persistent sadness, anxiety, hopelessness, sudden mood changes, or thoughts of self-harm,
+          please contact a mental health professional or your local emergency services immediately.
+        </p>
+        <p class="note">If you’re in immediate danger, call your local emergency number now.</p>
+      </div>
+    </section>
+
+    <!-- DAILY TIPS SECTION -->
+    <section id="daily" hidden>
+      <div class="tips-hero">
+        <div>
+          <h1>Your gentle nudge for today</h1>
+          <p>Short, practical suggestions to lift your mood and steady your mind. Try one or two — consistency beats intensity.</p>
+        </div>
+        <div><img class="ph" src="https://bethesunnotthesalt.com/wp-content/uploads/2024/11/Nudge-Thumbnail-1920x1080-1.webp" alt="Mindfulness" /></div>
+      </div>
+
+      <div class="tips-grid">
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/breathe/640/400" alt="Breathing"></figure>
+          <h3>Box Breathing (1 minute)</h3>
+          <p>Inhale 4 • Hold 4 • Exhale 4 • Hold 4. Repeat 4 times to calm your nervous system.</p>
+          <span class="tag">Mindfulness</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/walk/640/400" alt="Walk"></figure>
+          <h3>10-Minute Walk</h3>
+          <p>Move your body gently and notice five things you see on your route.</p>
+          <span class="tag">Movement</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/water/640/400" alt="Water"></figure>
+          <h3>Hydration Reminder</h3>
+          <p>Drink a glass of water. Pair it with 3 slow breaths.</p>
+          <span class="tag">Self-care</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/gratitude/640/400" alt="Gratitude"></figure>
+          <h3>3 Gratitudes</h3>
+          <p>List three small things you appreciate today — keep it simple.</p>
+          <span class="tag">Mindset</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/stretch/640/400" alt="Stretch"></figure>
+          <h3>Micro-Stretch</h3>
+          <p>Neck, shoulders, wrists. 30–60 seconds to release tension.</p>
+          <span class="tag">Movement</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/sleep/640/400" alt="Sleep"></figure>
+          <h3>Wind-Down Cue</h3>
+          <p>Dim lights 30 minutes before bed; put your phone on a charger outside the bedroom.</p>
+          <span class="tag">Sleep</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/connect/640/400" alt="Connect"></figure>
+          <h3>Message a Friend</h3>
+          <p>Send a short “thinking of you” message to someone you care about.</p>
+          <span class="tag">Connection</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/journal/640/400" alt="Journal"></figure>
+          <h3>2-Minute Journal</h3>
+          <p>Finish the prompt: “Right now I feel… and I need…”</p>
+          <span class="tag">Reflection</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/nature/640/400" alt="Nature"></figure>
+          <h3>Look Outside</h3>
+          <p>Find something green or sky-blue and rest your eyes there for 30 seconds.</p>
+          <span class="tag">Mindfulness</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/music/640/400" alt="Music"></figure>
+          <h3>Play an Uplifting Song</h3>
+          <p>One track you love. Move a little while it plays.</p>
+          <span class="tag">Mood</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/sun/640/400" alt="Sunlight"></figure>
+          <h3>Morning Light</h3>
+          <p>Get 5 minutes of daylight; it helps regulate your body clock.</p>
+          <span class="tag">Energy</span>
+        </article>
+        <article class="tip">
+          <figure><img src="https://picsum.photos/seed/tidy/640/400" alt="Tidy"></figure>
+          <h3>One-Minute Tidy</h3>
+          <p>Reset a small area of your space — your desk, a shelf, or the sink.</p>
+          <span class="tag">Clarity</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHATBOT SECTION -->
+    <section id="chatbot" hidden>
+      <div class="app-shell" id="chatApp">
+        <!-- Top bar -->
+        <header class="header">
+          <div>
+            <h1 class="title">Mental Health Support Chatbot</h1>
+            <p class="subtitle">Your compassionate AI companion</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="btnPopular" type="button">Popular</button>
+            <button class="btn" id="btnHistory" type="button">History</button>
+            <button class="btn primary" id="btnNew" type="button">New Chat</button>
+          </div>
+        </header>
+
+        <!-- Top quick popular chips (6) -->
+        <div class="bookmarks" id="bookmarks" aria-label="Popular topics"></div>
+
+        <!-- Messages -->
+        <section class="messages" id="chatMessages" aria-live="polite" aria-busy="false">
+          <div class="row">
+            <div class="avatar" aria-hidden="true">🧠</div>
+            <div class="bubble">
+              <div class="msg bot" role="article">Hello! I'm here to support you. How are you feeling today?</div>
+              <div class="meta">Companion • just now</div>
+            </div>
+          </div>
+          <button class="jump" id="jumpBtn" type="button" aria-label="Jump to latest messages">↓ New messages</button>
+        </section>
+
+        <!-- Composer -->
+        <form class="composer" id="composer" autocomplete="off">
+          <input id="messageInput" name="message" placeholder="Type your message…" aria-label="Type your message" />
+          <button class="btn-end" id="endTask" type="button">End Task</button>
+          <button class="send" id="sendBtn" type="submit" aria-label="Send message">Send</button>
+        </form>
+      </div>
+
+      <!-- Modals -->
+      <div class="modal" id="popularModal" aria-hidden="true">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 style="margin:0">Popular Topics</h3>
+            <div class="modal-actions">
+              <button class="btn" data-close="popularModal" type="button">Close</button>
+            </div>
+          </div>
+          <div class="list" id="popularList"></div>
+        </div>
+      </div>
+
+      <div class="modal" id="historyModal" aria-hidden="true">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 style="margin:0">Chat History</h3>
+            <div class="modal-actions">
+              <button class="btn" id="exportAll" type="button">Export JSON</button>
+              <button class="btn" data-close="historyModal" type="button">Close</button>
+            </div>
+          </div>
+          <div class="list" id="historyList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // -------- Simple hash router (Home <-> Daily Tips <-> Chatbot) --------
+    const linkHome = document.getElementById('linkHome');
+    const linkChat = document.getElementById('linkChat');
+    const linkTips = document.getElementById('linkTips');
+
+    const pageHome = document.getElementById('home');
+    const pageChat = document.getElementById('chatbot');
+    const pageTips = document.getElementById('daily');
+
+    let chatbootstrapped = false;
+
+    function setActivePage(){
+      const hash = location.hash || '#home';
+      const isHome = hash === '#home';
+      const isChat = hash === '#chatbot';
+      const isTips = hash === '#daily';
+
+      pageHome.hidden = !isHome;
+      pageChat.hidden = !isChat;
+      pageTips.hidden = !isTips;
+
+      linkHome.setAttribute('aria-current', isHome ? 'page' : 'false');
+      linkChat.setAttribute('aria-current', isChat ? 'page' : 'false');
+      linkTips.setAttribute('aria-current', isTips ? 'page' : 'false');
+
+      if (isChat && !chatbootstrapped){ initChatbot(); chatbootstrapped = true; }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.addEventListener('hashchange', setActivePage);
+    setActivePage();
+
+    // -------- Chatbot Code (initialized once) --------
+    function initChatbot(){
+      // Elements
+      const chat = document.getElementById('chatMessages');
+      const input = document.getElementById('messageInput');
+      const form = document.getElementById('composer');
+      const jumpBtn = document.getElementById('jumpBtn');
+      const endTaskBtn = document.getElementById('endTask');
+
+      const btnPopular = document.getElementById('btnPopular');
+      const btnHistory = document.getElementById('btnHistory');
+      const btnNew = document.getElementById('btnNew');
+
+      const popularModal = document.getElementById('popularModal');
+      const historyModal = document.getElementById('historyModal');
+      const popularList = document.getElementById('popularList');
+      const historyList = document.getElementById('historyList');
+      const bookmarksRow = document.getElementById('bookmarks');
+
+      const POPULAR_CATEGORIES = [
+        { id: 'calm', name: 'Calming & Relief', emoji: '🧊', items: [
+          { id: 'anxiety', title: '😟 I feel anxious', prompt: "I feel anxious and I don't know why. Can you help?" },
+          { id: 'stress', title: '😫 Stress relief tips', prompt: 'What can I do to relieve stress right now?' },
+          { id: 'overthinking', title: '🤯 Stop overthinking', prompt: 'How can I stop overthinking and relax my mind?' },
+          { id: 'break', title: '☕ Take a mental break', prompt: 'Give me a short guided relaxation to reset my mind.' },
+          { id: 'panic', title: '🫨 Panic comfort', prompt: 'I feel panicky. Can you walk me through a quick grounding?' }
+        ]},
+        { id: 'mind', name: 'Mindfulness & Grounding', emoji: '🌿', items: [
+          { id: 'breathing', title: '🌬 Breathing exercise', prompt: 'Can you guide me through a 1-minute breathing exercise?' },
+          { id: 'mindfulness', title: '🧘 Mindfulness exercise', prompt: 'Guide me through a quick mindfulness exercise.' },
+          { id: 'grounding', title: '🌍 Grounding tips', prompt: 'What grounding techniques can I try right now?' },
+          { id: 'gratitude', title: '🙏 Gratitude practice', prompt: 'Help me list things I can be grateful for today.' },
+          { id: 'body', title: '🧠 Body scan', prompt: 'Lead me through a gentle 2-minute body scan.' }
+        ]},
+        { id: 'growth', name: 'Motivation & Growth', emoji: '🚀', items: [
+          { id: 'motivation', title: '🚀 Boost motivation', prompt: 'I feel demotivated. How can I get my drive back?' },
+          { id: 'confidence', title: '💪 Build confidence', prompt: 'How can I build my self-confidence step-by-step?' },
+          { id: 'positivity', title: '🌞 Positive mindset', prompt: 'Give me tips to think more positively.' },
+          { id: 'focus', title: '🎯 Improve focus', prompt: 'I’m distracted. How can I improve my concentration?' },
+          { id: 'healthyhabits', title: '🥗 Healthy habits', prompt: 'Suggest 5 daily habits for better mental health.' }
+        ]},
+        { id: 'social', name: 'Relationships & Social', emoji: '🤝', items: [
+          { id: 'talk', title: '💬 I need to talk', prompt: 'I just need someone to listen.' },
+          { id: 'loneliness', title: '😔 Coping with loneliness', prompt: 'How can I feel less lonely and more connected?' },
+          { id: 'conflict', title: '🤝 Handle conflict', prompt: 'How do I resolve a conflict with a friend calmly?' },
+          { id: 'boundaries', title: '🚧 Set boundaries', prompt: 'Help me set healthy boundaries in a kind way.' }
+        ]},
+        { id: 'routine', name: 'Sleep & Routine', emoji: '🌙', items: [
+          { id: 'sleep', title: '🌙 Improve my sleep', prompt: 'I have trouble sleeping. Can you share a bedtime routine?' },
+          { id: 'winddown', title: '🛏️ Wind-down plan', prompt: 'Make me a 30-minute wind-down plan for tonight.' },
+          { id: 'journaling', title: '📝 Journal prompts', prompt: 'Give me 3 gentle journal prompts to reflect on my feelings.' }
+        ]}
+      ];
+
+      // History persistence
+      const STORAGE_KEY = 'mhc_history_v1';
+      let currentSession = { id: uid(), title: 'New chat', startedAt: Date.now(), messages: [] };
+
+      // ----- UI builders -----
+      function renderBookmarks(){
+        const QUICK_TOP = [
+          { title: '😟 I feel anxious', prompt: "I feel anxious and I don't know why. Can you help?" },
+          { title: '🌬 Breathing exercise', prompt: 'Can you guide me through a 1-minute breathing exercise?' },
+          { title: '😫 Stress relief tips', prompt: 'What can I do to relieve stress right now?' },
+          { title: '🌙 Improve my sleep', prompt: 'I have trouble sleeping. Can you share a bedtime routine?' },
+          { title: '🚀 Boost motivation', prompt: 'I feel demotivated. How can I get my drive back?' },
+          { title: '🧘 Mindfulness exercise', prompt: 'Guide me through a quick mindfulness exercise.' }
+        ];
+        bookmarksRow.innerHTML = '';
+        QUICK_TOP.forEach(p => {
+          const chip = document.createElement('button');
+          chip.className = 'chip';
+          chip.type = 'button';
+          chip.textContent = p.title;
+          chip.addEventListener('click', () => quickSend(p.prompt));
+          bookmarksRow.appendChild(chip);
+        });
+      }
+
+      function populatePopularModal(){
+        popularList.innerHTML = '';
+        POPULAR_CATEGORIES.forEach(cat => {
+          const head = document.createElement('div');
+          head.className = 'item';
+          head.innerHTML = `<div><strong>${cat.emoji} ${cat.name}</strong><div class="muted">Popular prompts</div></div>`;
+          popularList.appendChild(head);
+          cat.items.forEach(p => {
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.innerHTML = `<div><div><strong>${p.title}</strong></div><div class="muted">${p.prompt}</div></div>`;
+            const actions = document.createElement('div');
+            const open = document.createElement('button'); open.className='btn primary'; open.textContent='Ask';
+            open.addEventListener('click', () => { closeModal(popularModal); quickSend(p.prompt); });
+            actions.appendChild(open);
+            item.appendChild(actions);
+            popularList.appendChild(item);
+          });
+        });
+      }
+
+      function populateHistory(){
+        const history = getHistory();
+        historyList.innerHTML = '';
+        if (!history.length){
+          const empty = document.createElement('div'); empty.className = 'item';
+          empty.innerHTML = '<div><strong>No past chats yet</strong><div class="muted">Your conversations will appear here after you end a task.</div></div>';
+          historyList.appendChild(empty); return;
+        }
+        history.forEach(s => {
+          const item = document.createElement('div'); item.className = 'item';
+          const title = s.title || 'Conversation'; const when = new Date(s.startedAt).toLocaleString();
+          item.innerHTML = `<div><div><strong>${escapeHtml(title)}</strong></div><div class="muted">${when} • ${s.messages.length} msgs</div></div>`;
+          const actions = document.createElement('div');
+          const restore = document.createElement('button'); restore.className='btn'; restore.textContent='Open';
+          restore.addEventListener('click', () => { closeModal(historyModal); loadSession(s.id); });
+          const del = document.createElement('button'); del.className='btn'; del.textContent='Delete';
+          del.addEventListener('click', () => { deleteSession(s.id); populateHistory(); });
+          actions.appendChild(restore); actions.appendChild(del);
+          item.appendChild(actions); historyList.appendChild(item);
+        });
+      }
+
+      // ----- Chat logic -----
+      function addMessage(text, who='bot'){
+        const row = document.createElement('div');
+        row.className = 'row' + (who === 'user' ? ' reverse' : '');
+        const avatar = document.createElement('div'); avatar.className = 'avatar'; avatar.textContent = who === 'user' ? '🙂' : '🧠';
+        const bubble = document.createElement('div'); bubble.className = 'bubble';
+        const msg = document.createElement('div'); msg.className = 'msg ' + (who === 'user' ? 'user' : 'bot'); msg.textContent = text;
+        const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = (who === 'user' ? 'You • ' : 'Companion • ') + timeNow();
+        bubble.appendChild(msg); bubble.appendChild(meta); row.appendChild(avatar); row.appendChild(bubble); chat.appendChild(row);
+        currentSession.messages.push({ who, text, at: Date.now() });
+        if (isNearBottom()){ chat.scrollTop = chat.scrollHeight; unseen = 0; jumpBtn.style.display = 'none'; }
+        else { unseen++; jumpBtn.textContent = `↓ New message${unseen>1?'s':''}`; jumpBtn.style.display='block'; }
+      }
+
+      function addTyping(){
+        const row = document.createElement('div'); row.className = 'row';
+        const avatar = document.createElement('div'); avatar.className='avatar'; avatar.textContent='🧠';
+        const bubble = document.createElement('div'); bubble.className='bubble';
+        const shell = document.createElement('div'); shell.className='msg bot';
+        shell.innerHTML = '<span class="dot"></span> <span class="dot"></span> <span class="dot"></span>';
+        const meta = document.createElement('div'); meta.className='meta'; meta.textContent='Companion is typing…';
+        bubble.appendChild(shell); bubble.appendChild(meta); row.appendChild(avatar); row.appendChild(bubble); chat.appendChild(row);
+        if (isNearBottom()) chat.scrollTop = chat.scrollHeight; return row;
+      }
+      function removeTyping(node){ if (node && node.parentNode) node.parentNode.removeChild(node); }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim(); if (!text) return;
+        addMessage(text, 'user'); input.value = '';
+        const typing = addTyping();
+        try {
+          const res = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+          const data = await res.json(); removeTyping(typing);
+          addMessage((data && data.reply) || 'I am here with you. Could you tell me a bit more?', 'bot');
+        } catch (err){ removeTyping(typing); addMessage('Sorry, I encountered an error. Please try again.', 'bot'); }
+      });
+
+      function quickSend(prompt){
+        addMessage(prompt, 'user');
+        fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: prompt }) })
+          .then(r => r.json()).then(d => addMessage((d && d.reply) || 'Here for you. Tell me more if you like.', 'bot'))
+          .catch(()=> addMessage('Sorry, I encountered an error. Please try again.', 'bot'));
+      }
+
+      endTaskBtn.addEventListener('click', () => {
+        const firstUser = currentSession.messages.find(m => m.who==='user');
+        currentSession.title = firstUser ? (firstUser.text.slice(0, 40) + (firstUser.text.length>40?'…':'')) : 'Conversation';
+        saveToHistory(currentSession); newChat();
+      });
+      btnNew.addEventListener('click', newChat);
+      function newChat(){
+        chat.innerHTML = '';
+        const row = document.createElement('div'); row.className='row';
+        row.innerHTML = `<div class="avatar">🧠</div><div class="bubble"><div class="msg bot">Hello! I'm here to support you. How are you feeling today?</div><div class="meta">Companion • just now</div></div>`;
+        chat.appendChild(row);
+        currentSession = { id: uid(), title: 'New chat', startedAt: Date.now(), messages: [] };
+        unseen = 0; jumpBtn.style.display = 'none'; chat.scrollTop = chat.scrollHeight;
+      }
+
+      function getHistory(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+      function setHistory(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+      function saveToHistory(session){ const list = getHistory(); const existing = list.findIndex(s => s.id === session.id); if (existing >= 0) list[existing] = session; else list.unshift(session); setHistory(list); }
+      function deleteSession(id){ const list = getHistory().filter(s => s.id !== id); setHistory(list); }
+      function loadSession(id){ const s = getHistory().find(x => x.id === id); if (!s) return; currentSession = { id: uid(), title: s.title + ' (restored)', startedAt: Date.now(), messages: [] }; chat.innerHTML=''; s.messages.forEach(m => addMessage(m.text, m.who)); chat.scrollTop = chat.scrollHeight; }
+
+      btnPopular.addEventListener('click', () => { populatePopularModal(); openModal(popularModal); });
+      btnHistory.addEventListener('click', () => { populateHistory(); openModal(historyModal); });
+      document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.close))));
+      document.getElementById('exportAll').addEventListener('click', () => {
+        const data = JSON.stringify(getHistory(), null, 2); const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'chat-history.json'; a.click(); URL.revokeObjectURL(url);
+      });
+
+      let unseen = 0; function isNearBottom(){ return (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 60; }
+      chat.addEventListener('scroll', () => { if (isNearBottom()) { unseen=0; jumpBtn.style.display='none'; } });
+      jumpBtn.addEventListener('click', () => { chat.scrollTop = chat.scrollHeight; unseen=0; jumpBtn.style.display='none'; });
+
+      function openModal(node){ node.classList.add('show'); node.setAttribute('aria-hidden','false'); }
+      function closeModal(node){ node.classList.remove('show'); node.setAttribute('aria-hidden','true'); }
+      function uid(){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+      function timeNow(){ const d = new Date(); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      function escapeHtml(str){ return str.replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s])); }
+
+      // Init inside chatbot
+      renderBookmarks();
+    }
+  </script>
+</body>
+</html>
